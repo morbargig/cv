@@ -25,8 +25,12 @@ export function mountCv(root: HTMLElement, signal: AbortSignal): void {
   const cache = new Map<PdfVersion, Uint8Array | null>();
   let request: AbortController | undefined;
   let objectUrl = '';
+  let previewController: AbortController | undefined;
+  let selected: PdfVersion = 'english';
+  const mobile = window.matchMedia?.('(max-width: 700px), (hover: none) and (pointer: coarse)');
 
   const show = (version: PdfVersion, bytes?: Uint8Array | null) => {
+    previewController?.abort();
     if (objectUrl) URL.revokeObjectURL(objectUrl);
     objectUrl = bytes ? URL.createObjectURL(new Blob([new Uint8Array(bytes)], { type: 'application/pdf' })) : '';
     const href = objectUrl || (version === 'english' ? ENGLISH_FALLBACK : '');
@@ -36,7 +40,18 @@ export function mountCv(root: HTMLElement, signal: AbortSignal): void {
     preview.hidden = !href;
     empty.hidden = !!href;
     preview.replaceChildren();
-    if (href) {
+    preview.classList.toggle('mobile-pdf', !!mobile?.matches);
+    if (href && mobile?.matches) {
+      const rendering = previewController = new AbortController();
+      const fail = () => {
+        if (rendering.signal.aborted || signal.aborted) return;
+        status.textContent = 'The preview could not be displayed. Use Open PDF above.';
+        status.hidden = false;
+      };
+      void import('./mobile-pdf').then(({ renderMobilePdf }) => {
+        if (!rendering.signal.aborted) return renderMobilePdf(preview, href, rendering.signal, fail);
+      }).catch(fail);
+    } else if (href) {
       const iframe = document.createElement('iframe');
       iframe.title = `${PDF_VERSIONS.find(v => v.id === version)!.label} CV`;
       iframe.src = `${href}#view=FitH&zoom=page-width`;
@@ -44,6 +59,7 @@ export function mountCv(root: HTMLElement, signal: AbortSignal): void {
     }
   };
   const select = async (version: PdfVersion) => {
+    selected = version;
     request?.abort();
     request = undefined;
     title.textContent = `${PDF_VERSIONS.find(v => v.id === version)!.label} CV`;
@@ -77,7 +93,8 @@ export function mountCv(root: HTMLElement, signal: AbortSignal): void {
   root.querySelectorAll<HTMLButtonElement>('[data-version]').forEach(button => {
     button.addEventListener('click', () => void select(button.dataset.version as PdfVersion), { signal });
   });
-  signal.addEventListener('abort', () => { request?.abort(); if (objectUrl) URL.revokeObjectURL(objectUrl); }, { once: true });
+  mobile?.addEventListener('change', () => show(selected, cache.get(selected)), { signal });
+  signal.addEventListener('abort', () => { request?.abort(); previewController?.abort(); if (objectUrl) URL.revokeObjectURL(objectUrl); }, { once: true });
   fitViewport(preview, signal);
   void select('english');
 }

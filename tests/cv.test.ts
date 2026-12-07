@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { mountCv } from '../src/cv';
+vi.mock('../src/mobile-pdf', () => ({ renderMobilePdf: vi.fn() }));
 import { ENGLISH_FALLBACK } from '../src/config';
 let root: HTMLElement;
 let controller: AbortController;
@@ -54,4 +55,15 @@ test('route cancellation prevents late responses from adding a PDF', async () =>
   mountCv(root, controller.signal); controller.abort(); root.replaceChildren();
   requests[0].resolve(response(doc)); await Promise.resolve(); await Promise.resolve();
   expect(root.children).toHaveLength(0);
+});
+
+test('mobile uses the fit-width renderer and aborts it when changing versions', async () => {
+  vi.stubGlobal('matchMedia', () => ({ matches: true, addEventListener: vi.fn() }));
+  const { renderMobilePdf } = await import('../src/mobile-pdf');
+  vi.mocked(renderMobilePdf).mockClear();
+  mountCv(root, controller.signal);
+  await vi.waitFor(() => expect(renderMobilePdf).toHaveBeenCalledOnce());
+  expect(root.querySelector('iframe')).toBeNull();
+  const renderingSignal = vi.mocked(renderMobilePdf).mock.calls[0][2];
+  select('hebrew'); expect(renderingSignal.aborted).toBe(true);
 });

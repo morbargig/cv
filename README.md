@@ -4,8 +4,10 @@
 
 A small Vite + TypeScript site. No UI framework, backend server, or framework
 runtime. The public page shows three independent PDF versions and one Open PDF
-link. The native viewer fills the available browser space and responds to window,
-mobile viewport, and navigation changes.
+link. The viewer fills the available browser space. On mobile, PDF.js renders pages
+edge-to-edge at device width and recalculates on orientation/width changes.
+Desktop keeps the native PDF viewer. The mobile engine and worker are lazy-loaded;
+font, CMap and WASM support files are generated from installed dependencies.
 
 ## Develop
 
@@ -27,6 +29,7 @@ npm run preview      # inspect the built site
 
 - `src/main.ts`: page shell and hash navigation.
 - `src/cv.ts`, `src/pdf.ts`, `src/viewport.ts`: public PDF selection, validation, sizing.
+- `src/mobile-pdf.ts`: lazy mobile PDF rendering at device width; desktop uses the native viewer.
 - `src/admin/admin.ts`: lazy-loaded sign-in and editor access check.
 - `src/admin/auth.ts`: verified owner session and Google token policy.
 - `src/admin/editor.ts`: separately lazy-loaded upload controls.

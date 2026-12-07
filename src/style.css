@@ -7,7 +7,7 @@ button { cursor: pointer; }
 a { color: inherit; text-decoration: none; }
 a:hover { color: #3558cf; }
 a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid #255ce3; outline-offset: 4px; }
-.shell { width: 100%; padding: 0 40px; }
+.shell { --page-gutter: 40px; width: 100%; padding: 0 var(--page-gutter); }
 .skip-link { position: absolute; top: -60px; background: #fff; padding: 12px; z-index: 10; }
 .skip-link:focus { top: 8px; }
 .site-header { display: flex; align-items: center; gap: 24px; min-height: 64px; border-bottom: 1px solid #e1e5eb; }
@@ -60,7 +60,7 @@ button:disabled { opacity: .5; cursor: not-allowed; }
 .file-grid button { width: 100%; }
 @media(max-width: 800px) { .file-grid { grid-template-columns: 1fr; } .editor-heading { align-items: flex-start; } }
 @media(max-width: 700px) {
-  .shell { padding: 0 16px; }
+  .shell { --page-gutter: 16px; }
   .site-header { min-height: 60px; flex-wrap: wrap; gap: 4px; padding: 8px 0; }
   .brand { gap: 8px; font-size: 13px; }
   .brand small { font-size: 10px; }
@@ -78,4 +78,15 @@ button:disabled { opacity: .5; cursor: not-allowed; }
   .document-toolbar { padding: 8px 12px; }
   .version-tabs { width: 100%; }
   .version-tabs button { flex: 1; padding: 8px 10px; }
+}
+
+/* Mobile PDFs use the entire screen width, independent of the padded page shell. */
+.mobile-pdf { overflow: auto; scrollbar-width: none; background: #fff; }
+.mobile-pdf::-webkit-scrollbar { display: none; }
+.pdf-page { width: 100%; margin: 0 0 8px; background: #fff; }
+.pdf-page canvas { display: block; width: 100%; height: auto; }
+@media(max-width: 700px), (hover: none) and (pointer: coarse) {
+  .resume { margin-inline: calc(-1 * var(--page-gutter)); }
+  .document-toolbar, .empty-version { border-inline: 0; border-radius: 0; }
+  .document-view { border: 0; border-radius: 0; }
 }

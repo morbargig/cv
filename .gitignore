@@ -9,3 +9,4 @@ coverage/
 .env*
 !.env.example
 database.rules.generated.json
+public/pdf/

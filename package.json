@@ -14,7 +14,8 @@
     "test:rules": "firebase emulators:exec --only database --project demo-angular-cv --config firebase.emulator.json \"node --test tests/rules.test.cjs\""
   },
   "dependencies": {
-    "firebase": "13.4.0"
+    "firebase": "13.4.0",
+    "pdfjs-dist": "6.5.438"
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "6.0.0",
