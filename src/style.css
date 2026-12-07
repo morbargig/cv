@@ -61,7 +61,7 @@ button:disabled { opacity: .5; cursor: not-allowed; }
 @media(max-width: 800px) { .file-grid { grid-template-columns: 1fr; } .editor-heading { align-items: flex-start; } }
 @media(max-width: 700px) {
   .shell { padding: 0 16px; }
-  .site-header { min-height: 60px; flex-wrap: wrap; gap: 8px; padding: 8px 0; }
+  .site-header { min-height: 60px; flex-wrap: wrap; gap: 4px; padding: 8px 0; }
   .brand { gap: 8px; font-size: 13px; }
   .brand small { font-size: 10px; }
   .monogram { font-size: 24px; }
