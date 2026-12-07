@@ -38,15 +38,15 @@ jobs:
           distribution: temurin
           java-version: '21'
       - name: Install locked dependencies
-        run: npm ci --legacy-peer-deps --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
       - name: Test client authorization and PDF loading
-        run: npm run test:admin
+        run: npm test
       - name: Test server-side Firebase rules
         run: npm run test:rules
       - name: Build production CV
-        run: npm run build.prod
+        run: npm run build
       - name: Stamp deployment revision
-        run: node -e "require('node:fs').writeFileSync('dist/ng-cv/deployment.json', JSON.stringify({commit:process.env.GITHUB_SHA}) + '\n')"
+        run: node -e "require('node:fs').writeFileSync('dist/deployment.json', JSON.stringify({commit:process.env.GITHUB_SHA}) + '\n')"
       - name: Configure Pages
         if: github.ref == 'refs/heads/master' && github.event_name != 'pull_request'
         uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
@@ -54,7 +54,7 @@ jobs:
         if: github.ref == 'refs/heads/master' && github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
         with:
-          path: dist/ng-cv
+          path: dist
 
   deploy:
     name: Deploy GitHub Pages

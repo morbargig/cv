@@ -1,62 +1,59 @@
 # Mor Bargig CV
 
-[Live CV](https://morbargig.github.io/cv/) · [CI and deployment](https://github.com/morbargig/cv/actions/workflows/ci-pages.yml)
+[Website](https://morbargig.github.io/cv/) · [CI/CD](https://github.com/morbargig/cv/actions/workflows/ci-pages.yml)
 
-The public CV has independent English, Hebrew, and LinkedIn PDF tabs. Owner
-editing is at `/#/admin`, using the verified Google account `morbargig@gmail.com`.
-Both the admin area and editor are lazy-loaded. Owner restrictions must also be
-enforced by deployed Firebase Database rules; the UI is not a security boundary.
+A small Vite + TypeScript site. No UI framework, backend server, or framework
+runtime. The public page shows three independent PDF versions and one Open PDF
+link. The native viewer fills the available browser space and responds to window,
+mobile viewport, and navigation changes.
 
-## Development
+## Develop
 
-Use Node.js 22 and Java 21 (for the Firebase Database emulator).
+Use Node.js 22.22.2+ and Java 21 for Database emulator tests.
 
 ```sh
-npm ci --legacy-peer-deps
+npm ci
 npm start
 ```
 
-The legacy codelyzer dependency requires `--legacy-peer-deps`. Commit changes to
-`package-lock.json` whenever dependencies change. Firebase web configuration is
-in `src/environments/`; never add passwords, service-account keys, or CLI tokens.
-
-## Checks
-
 ```sh
-npm run test:admin
-npm run test:rules
-npm run build.prod
+npm test             # DOM, authentication, uploads, validation, and rule merging
+npm run test:rules   # real Firebase Database emulator; no production writes
+npm run build        # strict TypeScript checks and production bundle
+npm run preview      # inspect the built site
 ```
 
-The rule tests use only the local `demo-angular-cv` emulator, without production
-credentials or production data. See [Firebase deployment notes](firebase/README.md)
-for production rule merging and the remaining real-account verification steps.
+## Code map
 
-## Continuous integration and deployment
+- `src/main.ts`: page shell and hash navigation.
+- `src/cv.ts`, `src/pdf.ts`, `src/viewport.ts`: public PDF selection, validation, sizing.
+- `src/admin/admin.ts`: lazy-loaded sign-in and editor access check.
+- `src/admin/auth.ts`: verified owner session and Google token policy.
+- `src/admin/editor.ts`: separately lazy-loaded upload controls.
+- `src/config.ts`: public Firebase web-app identifiers and existing English fallback.
+- `firebase/`: owner-only rule fragment, isolated emulator config, deployment notes.
 
-`.github/workflows/ci-pages.yml` runs all checks above on pull requests targeting
-`master`, pushes to `master` or `codex/**`, and manual workflow runs. A failed test
-or build prevents deployment. PRs and feature branches cannot deploy the site.
+Database rules enforce verified Google sign-in as `morbargig@gmail.com`.
+Client checks are additional UI restrictions. The editor bundle is requested only
+after owner authentication. The public bundle imports no Firebase SDK; the build
+fails if admin/Firebase code enters its static import graph. Filenames from the
+database are inserted as text, never HTML. The editor fetches metadata only.
 
-Successful `master` runs publish the built `dist/ng-cv` artifact to GitHub Pages,
-using GitHub's short-lived workflow token and OIDC. No deployment secret is
-needed. Pages must use **GitHub Actions** as its publishing source. The deployment
-job then verifies that the live `deployment.json` contains the exact commit SHA.
-The original [Angular-CV repository](https://github.com/morbargig/Angular-CV) is
-retained separately as a backup. This repository deploys only the new site.
+## Publishing
 
-Firebase rules are tested in CI but are **not deployed by this workflow**. Their
-deployment still requires authorized project access and a merge with exported
-production rules to preserve unrelated applications. Publishing the frontend
-does not establish that real owner sign-in or uploads work in production.
+GitHub Actions installs the lockfile, runs client and Database emulator tests,
+builds, then publishes `dist/` on successful `master` runs. Pull requests never
+deploy. Pages uses the `github-pages` environment, restricted to `master`, with
+short-lived workflow permissions. A live revision check verifies the exact commit.
 
-To roll back the website, revert the relevant commit on `master`; the same tests
-and deployment pipeline will publish the resulting revision.
+The original [angular-cv repository](https://github.com/morbargig/angular-cv) is a
+separate backup of the old application. This project does not modify that source.
 
-## PDF viewer
+Firebase rule deployment remains separate: export existing rules, safely merge
+the CV fragment, review, then deploy. See [Firebase notes](firebase/README.md).
+The PDFs and database paths are preserved. No billing changes or file migration
+are performed. Realtime Database remains a temporary 5 MiB-per-PDF workaround
+until object storage billing/provider is decided.
 
-The page offers one Open PDF link alongside the language buttons. The embedded
-native PDF viewer fills the page width and uses the available browser height
-below the actual header and toolbar. It recalculates on window, mobile visual
-viewport, and header size changes. The PDF requests page-width fitting; native
-PDF rendering and support for this hint depend on the visitor's browser.
+Real owner sign-in, production uploads and deployed-rule enforcement still need
+account-backed verification. Local/emulator tests do not prove those steps.

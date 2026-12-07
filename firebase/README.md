@@ -1,8 +1,8 @@
 # CV admin deployment
 
 The public CV route has three independent versions: English, Hebrew, and LinkedIn.
-`/#/admin` lazy-loads Google sign-in; the editor is a second lazy module protected by
-both `canMatch` and `canActivate`. Only the verified Google account
+`/#/admin` lazy-loads Google sign-in; the editor is a separate dynamic import
+requested only after the owner session is verified. Token changes revoke access. Only the verified Google account
 `morbargig@gmail.com` is accepted. The server rules additionally require
 `auth.token.firebase.sign_in_provider == 'google.com'`.
 
@@ -37,9 +37,9 @@ fallback until an English PDF is uploaded.
 
 ## Local verification
 
-Install dependencies with `npm install --legacy-peer-deps` (the existing legacy
-codelyzer peer dependency requires this). Run `npm run test:admin` for policy,
-route guard, token change, public loading race/cache, and rule merge tests.
+Install locked dependencies with `npm ci`. Run `npm test` for owner policy,
+route access, token changes, upload authorization, DOM rendering, public loading
+race/cache handling, viewport resizing, and rule merge tests.
 Run `npm run test:rules` with Java 21+ available on PATH for actual Firebase
 Database emulator tests. This uses only the `demo-angular-cv` project and an
 isolated emulator configuration; it cannot deploy rules to production.
@@ -54,8 +54,7 @@ these tests do not prove real Google sign-in or production rule deployment.
 Realtime Database is retained as a temporary workaround for the closed Storage
 billing account. Three full 5 MiB PDFs occupy about 20 MiB as base64 (33% overhead).
 Each visitor now downloads only the selected version, with further selections
-cached for that page visit. Reloading fetches the latest server copy. The editor
-still reads all slots when opened. Database download quotas apply to every read;
+cached for that page visit. Reloading fetches the latest server copy. The editor reads saved filenames only when opened. Database download quotas apply to every read;
 this is unsuitable as a general document store or for heavy traffic. PDFs served
 as blobs also lack normal HTTP range requests and CDN file caching.
 
@@ -71,8 +70,8 @@ export of the current production rules, never the emulator deny-all fixture.
 
 ## Verification status
 
-Local production build, client tests, and Database emulator tests pass. Real
-Google owner sign-in, production rule export/merge/deployment, owner uploads of
-all three real CVs, non-owner denial against deployed rules, and GitHub Pages
-publication/verification remain pending Firebase account access. Do not replace
+Production builds, client tests, and Database emulator tests run in CI before
+GitHub Pages publication. Real Google owner sign-in, production rule
+export/merge/deployment, owner uploads of all three real CVs, and non-owner denial
+against deployed rules remain pending Firebase account access. Do not replace
 real CVs with test fixtures during production checks.

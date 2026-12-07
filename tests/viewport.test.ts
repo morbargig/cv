@@ -1,0 +1,22 @@
+import { afterEach, expect, test, vi } from 'vitest';
+import { fitViewport } from '../src/viewport';
+afterEach(() => vi.unstubAllGlobals());
+test('viewer responds to visual viewport and header changes and releases observers', () => {
+  document.body.innerHTML = '<header class="site-header"></header><main><div class="document-view"></div></main>';
+  const element = document.querySelector<HTMLElement>('.document-view')!;
+  let top = 300, callback!: () => void;
+  vi.spyOn(element, 'getBoundingClientRect').mockImplementation(() => ({ top }) as DOMRect);
+  const viewport = new EventTarget() as VisualViewport;
+  Object.defineProperty(viewport, 'height', { value: 800, writable: true });
+  Object.defineProperty(window, 'visualViewport', { value: viewport, configurable: true });
+  let scheduled!: FrameRequestCallback; const disconnect = vi.fn();
+  vi.stubGlobal('requestAnimationFrame', (fn: FrameRequestCallback) => { scheduled = fn; return 1; });
+  const cancel = vi.fn(); vi.stubGlobal('cancelAnimationFrame', cancel);
+  vi.stubGlobal('ResizeObserver', class { constructor(fn: () => void) { callback = fn; } observe() {} disconnect = disconnect; });
+  const controller = new AbortController(); fitViewport(element, controller.signal); scheduled(0);
+  expect(element.style.height).toBe('488px');
+  Object.defineProperty(viewport, 'height', { value: 600 }); viewport.dispatchEvent(new Event('resize')); scheduled(0);
+  expect(element.style.height).toBe('288px');
+  top = 350; callback(); scheduled(0); expect(element.style.height).toBe('238px');
+  controller.abort(); expect(disconnect).toHaveBeenCalledOnce(); expect(cancel).toHaveBeenCalled();
+});
