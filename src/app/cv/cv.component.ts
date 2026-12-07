@@ -61,7 +61,7 @@ export class CvComponent implements OnInit, OnDestroy {
       } catch { this.loadError = true; }
     }
     if (!this.pdfHref && version === 'english') this.pdfHref = 'https://morbargig.github.io/images/Mor%20Bargig%20CV.pdf';
-    this.url = this.pdfHref ? this.sanitizer.bypassSecurityTrustResourceUrl(this.pdfHref + '#view=FitH') : null;
+    this.url = this.pdfHref ? this.sanitizer.bypassSecurityTrustResourceUrl(this.pdfHref + '#view=FitH&zoom=page-width') : null;
   }
   ngOnDestroy() { this.controller?.abort(); this.controller = null; clearTimeout(this.timeout); if (this.objectUrl) URL.revokeObjectURL(this.objectUrl); }
 }

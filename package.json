@@ -1,5 +1,5 @@
 {
-  "name": "ng-cv",
+  "name": "mor-bargig-cv-website",
   "version": "0.0.0",
   "scripts": {
     "start": "ng serve",
@@ -9,8 +9,8 @@
     "test": "ng test",
     "lint": "ng lint",
     "e2e": "ng e2e",
-    "deploy": "ng deploy --base-href=/Angular-CV/",
-    "build.prod": "ng build --aot --configuration production --progress false --base-href \"https://morbargig.github.io/Angular-CV/\"",
+    "deploy": "ng deploy --base-href=/cv-website/",
+    "build.prod": "ng build --aot --configuration production --progress false --base-href \"/cv-website/\"",
     "kill": "sudo kill -9 $(sudo lsof -t -i:4200)",
     "push": "git add . && git commit -m \"`echo \"Auto commit by $(git config user.name) at $(date +%Y-%m-%dT%H:%M%z)\"`\"&& git push origin master",
     "docker-kill": "docker rm --force ng-cv-container",

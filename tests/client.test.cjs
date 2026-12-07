@@ -9,7 +9,7 @@ function load(file, mocks = {}) {
  mod._compile(ts.transpileModule(fs.readFileSync(file,'utf8'), {compilerOptions:{module:ts.ModuleKind.CommonJS,experimentalDecorators:true}}).outputText,file);
  return mod.exports;
 }
-const core = {Injectable:()=>()=>{},Component:()=>()=>{}};
+const core = {Injectable:()=>()=>{},Component:()=>()=>{},Directive:()=>()=>{}};
 const model = load('src/app/cv/pdf.model.ts');
 test('both route guard hooks await authentication and reject unauthorized users',async()=>{
  const {OwnerGuard} = load('src/app/admin/owner.guard.ts',{'@angular/core':core,'./auth.service':{}});
@@ -57,4 +57,31 @@ test('public selection requests one slot, ignores stale responses and caches loa
   cv.select('linkedin');cv.select('hebrew');pending[3].resolve({ok:false});await new Promise(setImmediate);
   assert.equal(cv.loadError,false);assert.equal(cv.loading,false);
  }finally{cv.ngOnDestroy();global.fetch=savedFetch;}
+});
+
+test('viewer follows browser and header resizing and cleans up its observers', () => {
+ const saved = Object.fromEntries(['window','document','ResizeObserver','requestAnimationFrame','cancelAnimationFrame'].map(key=>[key,global[key]]));
+ const listeners = new Map(), visualListeners = new Map(), frames = new Map();
+ let frameId=0, observer, top=300;
+ const main={}, header={};
+ const element={closest:()=>main,getBoundingClientRect:()=>({top})};
+ const styles=[];
+ global.window={innerHeight:900,scrollY:0,screen:{availHeight:1440},addEventListener:(name,fn)=>listeners.set(name,fn),removeEventListener:name=>listeners.delete(name),visualViewport:{height:800,addEventListener:(name,fn)=>visualListeners.set(name,fn),removeEventListener:name=>visualListeners.delete(name)}};
+ global.document={querySelector:()=>header};
+ global.requestAnimationFrame=fn=>{frames.set(++frameId,fn);return frameId;};
+ global.cancelAnimationFrame=id=>frames.delete(id);
+ global.ResizeObserver=class {constructor(callback){observer=this;this.callback=callback;this.targets=[];}observe(target){this.targets.push(target);}disconnect(){this.disconnected=true;}};
+ const flush=()=>{const callbacks=[...frames.values()];frames.clear();callbacks.forEach(fn=>fn());};
+ let directive;
+ try {
+  const {FitViewportDirective}=load('src/app/cv/fit-viewport.directive.ts',{'@angular/core':core});
+  directive=new FitViewportDirective({nativeElement:element},{setStyle:(_element,_key,value)=>styles.push(value)},{runOutsideAngular:fn=>fn()});
+  directive.ngAfterViewInit();flush();assert.equal(styles.at(-1),'488px');
+  assert.deepEqual(observer.targets,[main,header]);
+  window.visualViewport.height=600;visualListeners.get('resize')();flush();assert.equal(styles.at(-1),'288px');
+  top=350;observer.callback();flush();assert.equal(styles.at(-1),'238px');
+  window.visualViewport.height=400;listeners.get('resize')();flush();assert.equal(styles.at(-1),'160px');
+  directive.ngOnDestroy();directive=null;
+  assert.equal(observer.disconnected,true);assert.equal(listeners.size,0);assert.equal(visualListeners.size,0);assert.equal(frames.size,0);
+ }finally{directive?.ngOnDestroy();for(const [key,value] of Object.entries(saved)){if(value===undefined)delete global[key];else global[key]=value;}}
 });
