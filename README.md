@@ -1,6 +1,6 @@
 # Mor Bargig CV
 
-[Live CV](https://morbargig.github.io/cv-website/) · [CI and deployment](https://github.com/morbargig/cv-website/actions/workflows/ci-pages.yml)
+[Live CV](https://morbargig.github.io/cv/) · [CI and deployment](https://github.com/morbargig/cv/actions/workflows/ci-pages.yml)
 
 The public CV has independent English, Hebrew, and LinkedIn PDF tabs. Owner
 editing is at `/#/admin`, using the verified Google account `morbargig@gmail.com`.
